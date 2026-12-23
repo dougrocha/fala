@@ -25,7 +25,8 @@ read_http_request :: proc(client: net.TCP_Socket, buf: []u8) -> (head: string, b
 
 		body_start := header_end + 4
 		length := content_length(text[:header_end])
-		if length < 0 {
+		// compare before the add: a huge length overflows body_end
+		if length < 0 || length > len(buf) - body_start {
 			return
 		}
 		body_end := body_start + length
@@ -86,18 +87,14 @@ send_sse_event :: proc(client: net.TCP_Socket, data: string) -> bool {
 	return err == nil
 }
 
+// header_value compares line by line, because lowercased text can be longer than the original.
 header_value :: proc(headers: string, name: string) -> string {
-	lower := strings.to_lower(headers, context.temp_allocator)
-	start := strings.index(lower, name)
-	if start < 0 {
-		return ""
+	rest := headers
+	for line in strings.split_iterator(&rest, "\r\n") {
+		if len(line) >= len(name) && strings.equal_fold(line[:len(name)], name) {
+			return strings.trim_space(line[len(name):])
+		}
 	}
 
-	value := headers[start + len(name):]
-	end := strings.index(value, "\r\n")
-	if end >= 0 {
-		value = value[:end]
-	}
-
-	return strings.trim_space(value)
+	return ""
 }
