@@ -40,6 +40,13 @@ llama-build:
     "{{llama_bin}}/llama-server" --version
     echo "{{llama_rev}}" > "$stamp"
 
+test: llama-build
+    mkdir -p builds
+    odin test src -out:./builds/test -collection:lib=./lib \
+        -extra-linker-flags:"-L{{llama_bin}} -Wl,-rpath,{{llama_bin}}"
+    odin test src/inference -out:./builds/test-inference -collection:lib=./lib \
+        -extra-linker-flags:"-L{{llama_bin}} -Wl,-rpath,{{llama_bin}}"
+
 # start llama-server with a model (default: Qwen3 1.7B Q8_0)
 llama model="models/Qwen3-1.7B-Q8_0.gguf":
     {{llama_bin}}/llama-server \
