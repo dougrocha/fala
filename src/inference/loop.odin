@@ -54,7 +54,8 @@ run_loop :: proc(engine: ^Engine, queue: ^Queue, port: int) {
 				continue
 			}
 
-			if slot.reasoning && slot.reasoning_n >= slot.pending.reasoning_budget {
+			// sample at least once, even on a budget of 0: the timings start at the first token
+			if slot.reasoning && slot.n_gen > 0 && slot.reasoning_n >= slot.pending.reasoning_budget {
 				end_tokens := tokenize_text(engine.vocab, THINK_END, false)
 				if slot.n_pos + i32(len(end_tokens)) >= n_ctx_seq {
 					delete(end_tokens)
