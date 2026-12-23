@@ -103,6 +103,8 @@ tokenize_text :: proc(vocab: ^llama.Vocab, text: string, add_special: bool) -> [
 }
 
 batch_add :: proc(batch: ^llama.Batch, token: llama.Token, pos: i32, seq_id: i32, logits: bool) {
+	// the batch is C memory: nothing else checks the bound
+	assert(batch.n_tokens < BATCH_SIZE)
 	n := batch.n_tokens
 
 	batch.token[n] = token

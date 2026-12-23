@@ -45,6 +45,7 @@ run_loop :: proc(engine: ^Engine, queue: ^Queue, port: int) {
 			if slot.pending == nil {
 				continue
 			}
+			assert(slot.n_pos == i32(len(slot.tokens)), "the slot lost count of its cached tokens")
 
 			if slot.n_gen >= slot.pending.max_tokens ||
 			   slot.n_pos >= n_ctx_seq ||
