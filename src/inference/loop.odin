@@ -224,11 +224,7 @@ finish_slot :: proc(engine: ^Engine, slot: ^Slot, s: int, port: int) {
 			answer = strings.trim_space(output[end + len("</think>"):])
 		}
 	}
-	for len(answer) > 0 && !utf8.valid_string(answer) {
-		answer = answer[:len(answer) - 1]
-	}
-
-	p.answer = strings.clone(answer)
+	p.answer = strings.clone(complete_utf8(answer))
 	p.completion_tokens = slot.n_gen
 	p.predicted_ms = time.duration_milliseconds(time.tick_since(slot.first_token))
 
@@ -262,6 +258,17 @@ finish_slot :: proc(engine: ^Engine, slot: ^Slot, s: int, port: int) {
 	defer sync.mutex_unlock(&p.mutex)
 	p.finished = true
 	sync.sema_post(&p.signal)
+}
+
+// complete_utf8 drops an incomplete last character. Other bad bytes stay: json.marshal writes them as U+FFFD.
+complete_utf8 :: proc(text: string) -> string {
+	for back in 1 ..= min(len(text), utf8.UTF_MAX - 1) {
+		start := len(text) - back
+		if utf8.rune_start(text[start]) {
+			return text if utf8.full_rune(text[start:]) else text[:start]
+		}
+	}
+	return text
 }
 
 find_slot :: proc(slots: ^[N_SEQ]Slot, chat_id: string) -> int {

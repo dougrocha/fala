@@ -41,3 +41,11 @@ the_cache_is_reused_only_for_the_same_tokens :: proc(t: ^testing.T) {
 	testing.expect(t, !tokens_have_prefix(tokens, {1, 9}))
 	testing.expect(t, !tokens_have_prefix(tokens, {1, 2, 3, 4}))
 }
+
+@(test)
+only_an_incomplete_last_character_is_held_back :: proc(t: ^testing.T) {
+	testing.expect_value(t, complete_utf8("a\xffb"), "a\xffb")
+	testing.expect_value(t, complete_utf8("a\xe2\x82\xac"), "a\xe2\x82\xac")
+	testing.expect_value(t, complete_utf8("a\xe2\x82"), "a")
+	testing.expect_value(t, complete_utf8("\xc3"), "")
+}

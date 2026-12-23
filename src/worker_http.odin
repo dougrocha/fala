@@ -8,7 +8,6 @@ import "core:strings"
 import "core:sync"
 import "core:thread"
 import "core:time"
-import "core:unicode/utf8"
 
 import "api"
 import "inference"
@@ -126,11 +125,7 @@ stream_response :: proc(client: net.TCP_Socket, p: ^inference.Pending) {
 		finished := p.finished
 
 		// hold back an incomplete UTF-8 character until its next bytes arrive
-		cut := len(text)
-		for cut > 0 && !utf8.valid_string(text[:cut]) {
-			cut -= 1
-		}
-
+		cut := len(inference.complete_utf8(text))
 		text = strings.clone(text[:cut], context.temp_allocator)
 		remove_range(&p.stream_buf.buf, 0, cut)
 		sync.mutex_unlock(&p.mutex)
