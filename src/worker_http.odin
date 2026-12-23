@@ -103,6 +103,9 @@ handle_connection :: proc(worker: ^Worker, client: net.TCP_Socket) {
 		return
 	}
 
+	// the loop can still hold pending.mutex after its signal, and pending is on this stack
+	inference.wait_finished(&pending)
+
 	if pending.failed {
 		send_http(client, "400 Bad Request", `{"error":"prompt too long"}`)
 		return
