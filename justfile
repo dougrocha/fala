@@ -31,10 +31,12 @@ release *args: build-release
     ./build/fala-release {{args}}
 
 # bench and experiments are not part of the binary; check that they still compile
-check:
-    odin check src {{check_flags}}
-    odin check src/bench -no-entry-point {{check_flags}}
-    odin check src/experiments -no-entry-point {{check_flags}}
+[parallel]
+check: (check-package "src") (check-package "src/bench" "-no-entry-point") (check-package "src/experiments" "-no-entry-point")
+
+[private]
+check-package dir *flags:
+    odin check {{dir}} {{flags}} {{check_flags}}
 
 format:
     rg --files src lib -g '*.odin' | xargs -n1 odinfmt -w
@@ -76,11 +78,16 @@ llama-build:
     "{{llama_bin}}/llama-server" --version
     echo "{{llama_rev}}" > "$stamp"
 
-test: llama-build
+test: llama-build test-packages
+
+[private]
+[parallel]
+test-packages: (test-package "src" "test") (test-package "src/inference" "test-inference")
+
+[private]
+test-package dir out:
     mkdir -p build
-    odin test src -out:./build/test -collection:lib=./lib \
-        -extra-linker-flags:"-L{{llama_bin}} -Wl,-rpath,{{llama_bin}}"
-    odin test src/inference -out:./build/test-inference -collection:lib=./lib \
+    odin test {{dir}} -out:./build/{{out}} -collection:lib=./lib \
         -extra-linker-flags:"-L{{llama_bin}} -Wl,-rpath,{{llama_bin}}"
 
 # start llama-server with a model (default: Qwen3 1.7B Q8_0)
