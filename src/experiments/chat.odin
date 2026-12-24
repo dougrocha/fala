@@ -40,10 +40,7 @@ run_chat :: proc(engine: ^inference.Engine) {
 			continue
 		}
 
-		append(
-			&messages,
-			llama.Chat_Message{role = "user", content = strings.clone_to_cstring(line)},
-		)
+		append(&messages, llama.Chat_Message{role = "user", content = strings.clone_to_cstring(line)})
 
 		new_len := llama.chat_apply_template(
 			engine.tmpl,
@@ -114,10 +111,7 @@ run_chat :: proc(engine: ^inference.Engine) {
 		)
 
 		content := fmt.aprintf("%s%s", inference.THINK_OFF, strings.to_string(answer))
-		append(
-			&messages,
-			llama.Chat_Message{role = "assistant", content = strings.clone_to_cstring(content)},
-		)
+		append(&messages, llama.Chat_Message{role = "assistant", content = strings.clone_to_cstring(content)})
 
 		prev_len = new_len + i32(len(content))
 

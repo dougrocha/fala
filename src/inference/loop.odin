@@ -81,7 +81,9 @@ run_loop :: proc(engine: ^Engine, queue: ^Queue, port: int) {
 			if slot.n_gen == 0 {
 				slot.first_token = time.tick_now()
 				slot.pending.prefill_ms = time.duration_milliseconds(time.tick_diff(decode_start, slot.first_token))
-				slot.pending.ttft_ms = time.duration_milliseconds(time.tick_diff(slot.pending.arrive, slot.first_token))
+				slot.pending.ttft_ms = time.duration_milliseconds(
+					time.tick_diff(slot.pending.arrive, slot.first_token),
+				)
 			}
 
 			if llama.vocab_is_eog(engine.vocab, token) {

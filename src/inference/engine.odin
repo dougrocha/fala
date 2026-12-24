@@ -30,14 +30,7 @@ Engine :: struct {
 	batch: llama.Batch,
 }
 
-engine_init :: proc(
-	model_path: cstring,
-	n_ctx: u32,
-	n_seq_max: u32,
-) -> (
-	engine: Engine,
-	ok: bool,
-) {
+engine_init :: proc(model_path: cstring, n_ctx: u32, n_seq_max: u32) -> (engine: Engine, ok: bool) {
 	params := llama.model_default_params()
 
 	engine.model = llama.model_load_from_file(model_path, params)
@@ -89,15 +82,7 @@ tokenize_text :: proc(vocab: ^llama.Vocab, text: string, add_special: bool) -> [
 	count := -llama.tokenize(vocab, c_text, i32(len(text)), nil, 0, add_special, true)
 
 	tokens := make([]llama.Token, count)
-	llama.tokenize(
-		vocab,
-		c_text,
-		i32(len(text)),
-		raw_data(tokens),
-		i32(len(tokens)),
-		add_special,
-		true,
-	)
+	llama.tokenize(vocab, c_text, i32(len(text)), raw_data(tokens), i32(len(tokens)), add_special, true)
 
 	return tokens
 }

@@ -1,8 +1,8 @@
 package main
 
+import "core:encoding/uuid"
 import "core:fmt"
 import "core:hash"
-import "core:encoding/uuid"
 import "core:net"
 import "core:strings"
 import "core:sync"
@@ -122,12 +122,7 @@ acquire_worker :: proc(router: ^Router, chat_id: string) -> ^Router_Worker {
 
 	worker.active += 1
 	if chat_id != "" {
-		fmt.printfln(
-			"router: sticky chat=%s -> worker=%d, active=%d",
-			chat_id,
-			worker.port,
-			worker.active,
-		)
+		fmt.printfln("router: sticky chat=%s -> worker=%d, active=%d", chat_id, worker.port, worker.active)
 	} else {
 		fmt.printfln("router: least-active -> worker=%d, active=%d", worker.port, worker.active)
 	}
@@ -138,12 +133,7 @@ release_worker :: proc(router: ^Router, worker: ^Router_Worker, chat_id: string)
 	sync.mutex_lock(&router.mutex)
 	worker.active -= 1
 	if chat_id != "" {
-		fmt.printfln(
-			"router: complete chat=%s worker=%d active=%d",
-			chat_id,
-			worker.port,
-			worker.active,
-		)
+		fmt.printfln("router: complete chat=%s worker=%d active=%d", chat_id, worker.port, worker.active)
 	} else {
 		fmt.printfln("router: complete chat=untracked worker=%d active=%d", worker.port, worker.active)
 	}

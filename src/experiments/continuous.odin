@@ -60,8 +60,7 @@ run_continuous :: proc(engine: ^inference.Engine) {
 
 			token := llama.sampler_sample(slot.sampler, engine.ctx, slot.i_batch)
 
-			if llama.vocab_is_eog(engine.vocab, token) ||
-			   slot.n_gen == requests[slot.req].max_tokens {
+			if llama.vocab_is_eog(engine.vocab, token) || slot.n_gen == requests[slot.req].max_tokens {
 				req := requests[slot.req]
 				answer := strings.to_string(slot.answer)
 				if len(answer) > 50 {
@@ -113,13 +112,7 @@ run_continuous :: proc(engine: ^inference.Engine) {
 			slot.i_batch = inference.batch_add_tokens(batch, tokens, 0, i32(s))
 			slot.admit_ms = now_ms
 
-			fmt.printfln(
-				"[%5.0f ms] req %d start slot %d | %d prompt tokens",
-				now_ms,
-				next_req,
-				s,
-				len(tokens),
-			)
+			fmt.printfln("[%5.0f ms] req %d start slot %d | %d prompt tokens", now_ms, next_req, s, len(tokens))
 
 			delete(tokens)
 			delete(prompt)

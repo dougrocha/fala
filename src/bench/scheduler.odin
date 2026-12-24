@@ -123,12 +123,7 @@ run_scheduler :: proc(
 				thread.join(slot.thread)
 
 				if slot.ok {
-					total_latency_ms += print_result(
-						slot.index,
-						slot.start_offset,
-						slot.finish_offset,
-						slot.response,
-					)
+					total_latency_ms += print_result(slot.index, slot.start_offset, slot.finish_offset, slot.response)
 					total_generated_tokens += slot.response.timings.predicted_n
 					completed_requests += 1
 				} else {

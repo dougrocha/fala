@@ -73,7 +73,8 @@ send_http :: proc(client: net.TCP_Socket, status: string, body: string) {
 }
 
 send_sse_headers :: proc(client: net.TCP_Socket) {
-	headers := "HTTP/1.1 200 OK\r\n" +
+	headers :=
+		"HTTP/1.1 200 OK\r\n" +
 		"Content-Type: text/event-stream\r\n" +
 		"Cache-Control: no-cache\r\n" +
 		"Connection: close\r\n\r\n"

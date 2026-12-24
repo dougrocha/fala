@@ -51,10 +51,7 @@ run_benchmark :: proc(index: int, message: string) {
 
 		if !log_kv {
 			prefill_size = calc_kv_size("prefill", total_prompt_tokens)
-			final_size = calc_kv_size(
-				"final",
-				total_prompt_tokens + response.usage.completion_tokens,
-			)
+			final_size = calc_kv_size("final", total_prompt_tokens + response.usage.completion_tokens)
 			log_kv = true
 		}
 	}
@@ -119,13 +116,7 @@ run_scheduler_benchmark :: proc(
 	return tok_s_sum / f64(rounds), latency_ms_sum / f64(rounds)
 }
 
-run_unbounded_benchmark :: proc(
-	work_queue: []Work_Item,
-	rounds: int,
-) -> (
-	avg_tok_s: f64,
-	avg_latency_ms: f64,
-) {
+run_unbounded_benchmark :: proc(work_queue: []Work_Item, rounds: int) -> (avg_tok_s: f64, avg_latency_ms: f64) {
 	tok_s_sum: f64
 	latency_ms_sum: f64
 
@@ -172,9 +163,5 @@ run_all_benchmarks :: proc(work_queue: []Work_Item, rounds: int) {
 	fmt.printfln("8-slot scheduler avg tok/s: %.2f, avg latency: %.0fms", tok_s_8, latency_ms_8)
 	fmt.printfln("12-slot scheduler avg tok/s: %.2f, avg latency: %.0fms", tok_s_12, latency_ms_12)
 	fmt.printfln("20-slot scheduler avg tok/s: %.2f, avg latency: %.0fms", tok_s_20, latency_ms_20)
-	fmt.printfln(
-		"unbounded avg tok/s: %.2f, avg latency: %.0fms",
-		unbounded_tok_s,
-		unbounded_latency_ms,
-	)
+	fmt.printfln("unbounded avg tok/s: %.2f, avg latency: %.0fms", unbounded_tok_s, unbounded_latency_ms)
 }

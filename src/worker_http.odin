@@ -80,10 +80,10 @@ handle_connection :: proc(worker: ^Worker, client: net.TCP_Socket) {
 	pending := inference.Pending {
 		chat_id          = header_value(head, "x-conversation-id:"),
 		reasoning_effort = effort,
-		prompt            = prompt,
-		max_tokens        = req.max_tokens if req.max_tokens > 0 else 256,
-		arrive            = time.tick_now(),
-		stream            = req.stream,
+		prompt           = prompt,
+		max_tokens       = req.max_tokens if req.max_tokens > 0 else 256,
+		arrive           = time.tick_now(),
+		stream           = req.stream,
 	}
 	if effort == "medium" {
 		pending.reasoning_budget = pending.max_tokens / 2
