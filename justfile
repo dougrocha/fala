@@ -1,20 +1,54 @@
+set shell := ["bash", "-eu", "-o", "pipefail", "-c"]
+
 llama_dir := justfile_directory() / "vendor/llama.cpp"
 llama_build := llama_dir / "build"
 llama_bin := llama_build / "bin"
 # pinned llama.cpp commit; change it to upgrade
 llama_rev := "1ab7e5ad2d4e7295c94c3b966a3e0b70fa365865"
 
-# check bench and experiments, then build the binary
-build *args: llama-build check
-    mkdir -p builds
-    odin build src -out:./builds/fala -collection:lib=./lib \
-        -extra-linker-flags:"-L{{llama_bin}} -Wl,-rpath,{{llama_bin}}" \
-        {{args}}
+check_flags := "-collection:lib=./lib"
+build_flags := check_flags + " -extra-linker-flags:'-L" + llama_bin + " -Wl,-rpath," + llama_bin + "'"
+debug_flags := "-debug -sanitize:address"
+release_flags := "-o:speed"
+
+build: prepare
+    odin build src {{build_flags}} -out:build/fala
+
+build-debug: prepare
+    odin build src {{build_flags}} {{debug_flags}} -out:build/fala-debug
+
+build-release: prepare
+    odin build src {{build_flags}} {{release_flags}} -out:build/fala-release
+
+# build, then run the binary (example: just run worker 8081)
+run *args: build
+    ./build/fala {{args}}
+
+debug *args: build-debug
+    ./build/fala-debug {{args}}
+
+release *args: build-release
+    ./build/fala-release {{args}}
 
 # bench and experiments are not part of the binary; check that they still compile
 check:
-    odin check src/bench -no-entry-point -collection:lib=./lib
-    odin check src/experiments -no-entry-point -collection:lib=./lib
+    odin check src {{check_flags}}
+    odin check src/bench -no-entry-point {{check_flags}}
+    odin check src/experiments -no-entry-point {{check_flags}}
+
+format:
+    rg --files src lib -g '*.odin' | xargs -n1 odinfmt -w
+
+clean:
+    rm -rf build
+
+# Generate ctags for Odin's core and vendor plus this project.
+tags:
+    odin-tags --output-path tags "$(odin root)/core" "$(odin root)/vendor" src lib
+
+[private]
+prepare: llama-build check
+    @mkdir -p build
 
 # clone llama.cpp at llama_rev and build it (CUDA when an NVIDIA GPU is present); skip when already built at llama_rev
 llama-build:
@@ -41,10 +75,10 @@ llama-build:
     echo "{{llama_rev}}" > "$stamp"
 
 test: llama-build
-    mkdir -p builds
-    odin test src -out:./builds/test -collection:lib=./lib \
+    mkdir -p build
+    odin test src -out:./build/test -collection:lib=./lib \
         -extra-linker-flags:"-L{{llama_bin}} -Wl,-rpath,{{llama_bin}}"
-    odin test src/inference -out:./builds/test-inference -collection:lib=./lib \
+    odin test src/inference -out:./build/test-inference -collection:lib=./lib \
         -extra-linker-flags:"-L{{llama_bin}} -Wl,-rpath,{{llama_bin}}"
 
 # start llama-server with a model (default: Qwen3 1.7B Q8_0)
@@ -55,7 +89,3 @@ llama model="models/Qwen3-1.7B-Q8_0.gguf":
         --reasoning off \
         --no-cache-prompt \
         -lv 4
-
-# build, then run the binary (example: just run worker 8081)
-run *args: build
-    ./builds/fala {{args}}

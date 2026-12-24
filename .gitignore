@@ -1,3 +1,6 @@
 models/
-builds/
+build/
 vendor/
+
+# ctags
+/tags
