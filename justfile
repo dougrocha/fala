@@ -72,7 +72,6 @@ llama-build:
         cmake_args+=(-DGGML_CUDA=ON)
     fi
     cmake -S "{{llama_dir}}" -B "{{llama_build}}" "${cmake_args[@]}"
-    # TODO: run this on Linux, only dry-run on Windows so far: rm vendor/llama.cpp/build/.rev && just test
     # Only what fala links and runs. A bare -j starts every compiler at once with make, which can use up the memory.
     cmake --build "{{llama_build}}" --target llama llama-server -j "$(getconf _NPROCESSORS_ONLN)"
     "{{llama_bin}}/llama-server" --version
